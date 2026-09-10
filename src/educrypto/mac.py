@@ -1,0 +1,68 @@
+from hmac import compare_digest
+
+from educrypto.modes import _xor_bytes, encrypt_cbc, pkcs7_pad
+from educrypto.spn import encrypt_block
+
+
+BLOCK_SIZE = 16
+ZERO_BLOCK = bytes(BLOCK_SIZE)
+
+
+def cmac(key: bytes, message: bytes, *, sbox: bytes, rounds: int) -> bytes:
+    k_enc = key[:BLOCK_SIZE]
+    k_last = key[BLOCK_SIZE:]
+
+    padded = pkcs7_pad(message)
+    blocks = [padded[i:i + BLOCK_SIZE] for i in range(0, len(padded), BLOCK_SIZE)]
+
+    chaining_value = ZERO_BLOCK
+
+    for block in blocks[:-1]:
+        chaining_value = encrypt_block(
+            k_enc,
+            _xor_bytes(block, chaining_value),
+            sbox=sbox,
+            rounds=rounds,
+        )
+
+    final_input = _xor_bytes(blocks[-1], chaining_value)
+    final_input = _xor_bytes(final_input, k_last)
+
+    return encrypt_block(
+        k_enc,
+        final_input,
+        sbox=sbox,
+        rounds=rounds,
+    )
+
+
+def verify_cmac(key: bytes, message: bytes, tag: bytes, *, sbox: bytes, rounds: int) -> bool:
+    if len(tag) != BLOCK_SIZE:
+        return False
+
+    expected = cmac(key, message, sbox=sbox, rounds=rounds)
+    return compare_digest(expected, tag)
+
+
+def pfmac(key: bytes, message: bytes, *, sbox: bytes, rounds: int) -> bytes:
+    padded = pkcs7_pad(message)
+    block_count = len(padded) // BLOCK_SIZE
+    encoded_count = block_count.to_bytes(BLOCK_SIZE, byteorder="big")
+
+    ciphertext = encrypt_cbc(
+        key,
+        encoded_count + message,
+        iv=ZERO_BLOCK,
+        sbox=sbox,
+        rounds=rounds,
+    )
+
+    return ciphertext[-BLOCK_SIZE:]
+
+
+def verify_pfmac(key: bytes, message: bytes, tag: bytes, *, sbox: bytes, rounds: int) -> bool:
+    if len(tag) != BLOCK_SIZE:
+        return False
+
+    expected = pfmac(key, message, sbox=sbox, rounds=rounds)
+    return compare_digest(expected, tag)
