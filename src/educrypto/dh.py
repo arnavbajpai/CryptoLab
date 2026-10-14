@@ -1,0 +1,104 @@
+import secrets
+from dataclasses import dataclass
+
+from educrypto.encoding import int_to_bytes
+from educrypto.hashing import sponge_hash
+from educrypto.primality import is_probable_prime
+
+
+@dataclass(frozen=True, slots=True)
+class DHParameters:
+    p: int
+    g: int
+    q: int
+
+
+@dataclass(frozen=True, slots=True)
+class DHPublicKey:
+    parameters: DHParameters
+    value: int
+
+
+@dataclass(frozen=True, slots=True)
+class DHPrivateKey:
+    parameters: DHParameters
+    exponent: int
+
+
+def generate_parameters(*, bits: int = 256) -> DHParameters:
+    while True:
+        # Generate an odd (bits - 1)-bit candidate q.
+        q = (1 << (bits - 2)) | secrets.randbits(bits - 2) | 1
+
+        if not is_probable_prime(q):
+            continue
+
+        # Construct the safe-prime candidate p = 2q + 1.
+        p = 2 * q + 1
+
+        if not is_probable_prime(p):
+            continue
+
+        # Find a non-trivial element of the subgroup of order q.
+        while True:
+            g = secrets.randbelow(p - 1) + 1
+
+            if g == 1 or g == p - 1:
+                continue
+
+            if pow(g, q, p) == 1:
+                return DHParameters(p=p, g=g, q=q)
+
+
+def generate_keypair(
+    parameters: DHParameters,
+) -> tuple[DHPublicKey, DHPrivateKey]:
+    # Sample x uniformly from 1 through q - 1.
+    x = secrets.randbelow(parameters.q - 1) + 1
+
+    # Public value y = g^x mod p.
+    y = pow(
+        parameters.g,
+        x,
+        parameters.p,
+    )
+
+    public_key = DHPublicKey(
+        parameters=parameters,
+        value=y,
+    )
+
+    private_key = DHPrivateKey(
+        parameters=parameters,
+        exponent=x,
+    )
+
+    return public_key, private_key
+
+
+def derive_shared_key(
+    private_key: DHPrivateKey,
+    peer_public_key: DHPublicKey,
+) -> int:
+    return pow(
+        peer_public_key.value,
+        private_key.exponent,
+        private_key.parameters.p,
+    )
+
+
+def derive_shared_key_bytes(
+    shared_key: int,
+    *,
+    length: int,
+) -> bytes:
+    shared_bytes = int_to_bytes(shared_key)
+
+    key_bytes = sponge_hash(
+        shared_bytes,
+        c=8,
+        digest_length=length,
+        rounds=20,
+    )
+
+    return key_bytes
