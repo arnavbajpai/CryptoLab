@@ -5,29 +5,32 @@ primitives fit together. You can inspect individual operations such as block
 padding, then follow how the library combines them into encryption,
 authentication, key exchange and digital signatures.
 
-**Python 3.14+** · **No runtime dependencies** · **MIT license**
+**Python 3.11+** · **No runtime dependencies** · **MIT license**
 
 **Experimental software. Do not use it to protect real data.** The library
 uses a custom block cipher, hashes and authentication schemes. It has no
 independent security audit or constant-time guarantee. The AES substitution
 table does not make the cipher AES. The LWE example is not ML-KEM.
 
+**Development status** · No official release yet. See the
+[unreleased changes](CHANGELOG.md) and [security policy](SECURITY.md).
+
 ## Getting started
 
-Clone the repository and create an isolated environment. If you already
+Use Python 3.11 through 3.14. Clone the repository and create an isolated environment. If you already
 have a checkout, start in the folder containing `pyproject.toml`.
 
 ```sh
 git clone https://github.com/arnavbajpai/CryptoLab.git
 cd CryptoLab
-python3.14 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
 On Windows PowerShell, replace the last two commands with
 
 ```powershell
-py -3.14 -m venv .venv
+py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
@@ -116,25 +119,30 @@ Key generators return the public key first. Use `generate_dh_keypair` for
 Diffie–Hellman and `generate_lwe_keypair` with `encrypt_lwe` and `decrypt_lwe`
 for the LWE example.
 
+## Run the examples
+
+From the repository root, run any of these scripts after installation.
+Each uses disposable inputs and requires no configuration.
+
+```sh
+python examples/symmetric_encryption.py
+python examples/hashing.py
+python examples/key_exchange.py
+python examples/digital_signatures.py
+```
+
 ## Development
 
-Source code lives in `src/cryptolab/`. Each subpackage defines its public
-exports in `__init__.py`. Tests in `tests/` cover the import paths and
-library behavior. Install in editable mode so local changes take effect
-without reinstalling.
-
+Source code lives in `src/cryptolab/`. Tests mirror the seven subpackages
+and check public imports, installed package data and examples.
 
 ```sh
-python -m pip install -e . build twine
-python -m unittest discover -s tests
+python -m pip install -e ".[dev]"
+python -I -m unittest discover -s tests
 ```
 
-Build the source archive and wheel in `dist/`, then validate their metadata.
-
-```sh
-python -m build
-python -m twine check --strict dist/*
-```
+See [Contributing](CONTRIBUTING.md) for formatting, type checking,
+packaging and pull request instructions.
 
 ## License
 
