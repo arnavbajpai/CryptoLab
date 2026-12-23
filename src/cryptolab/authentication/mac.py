@@ -1,7 +1,7 @@
 from hmac import compare_digest
 
-from cryptolab.modes import _xor_bytes, encrypt_cbc, pkcs7_pad
-from cryptolab.spn import encrypt_block
+from cryptolab.symmetric.modes import _xor_bytes, encrypt_cbc, pkcs7_pad
+from cryptolab.symmetric.spn import encrypt_block
 
 BLOCK_SIZE = 16
 ZERO_BLOCK = bytes(BLOCK_SIZE)

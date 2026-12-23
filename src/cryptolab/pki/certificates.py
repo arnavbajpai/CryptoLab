@@ -1,6 +1,6 @@
-from cryptolab.dh import DHPrivateKey, DHPublicKey
-from cryptolab.pki_helpers import Certificate, encode_certificate_fields
-from cryptolab.schnorr import sign, verify
+from cryptolab.asymmetric.dh import DHPrivateKey, DHPublicKey
+from cryptolab.asymmetric.schnorr import sign, verify
+from cryptolab.pki._pki_helpers import Certificate, encode_certificate_fields
 
 
 def issue_certificate(

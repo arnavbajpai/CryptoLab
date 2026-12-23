@@ -1,6 +1,6 @@
-from cryptolab.hashing import AES_SBOX, merkle_damgard
-from cryptolab.mac import cmac, verify_cmac
-from cryptolab.modes import decrypt_ctr, encrypt_ctr
+from cryptolab.authentication.mac import cmac, verify_cmac
+from cryptolab.hashing.hashing import AES_SBOX, merkle_damgard
+from cryptolab.symmetric.modes import decrypt_ctr, encrypt_ctr
 
 
 def _split_key(key: bytes) -> tuple[bytes, bytes]:

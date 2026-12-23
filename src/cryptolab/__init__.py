@@ -1,41 +1,58 @@
 """Experimental cryptography for study. Never use it to protect real data."""
 
-from .aead import decrypt_etm, decrypt_mte, encrypt_etm, encrypt_mte
-from .dh import (
+# Initialize symmetric first because hashing and MACs use its block primitives.
+from . import symmetric as symmetric
+from .asymmetric import (
     DHParameters,
     DHPrivateKey,
     DHPublicKey,
+    SchnorrSignature,
     derive_shared_key,
     derive_shared_key_bytes,
+    generate_dh_keypair,
+    generate_dh_parameters,
+    generate_schnorr_keypair,
+    sign,
+    verify,
 )
-from .dh import generate_keypair as generate_dh_keypair
-from .dh import generate_parameters as generate_dh_parameters
-from .encoding import bytes_to_int, int_to_bytes, xor_bytes
+from .authentication import cmac, pfmac, verify_cmac, verify_pfmac
 from .hashing import AES_SBOX, davies_meyer, merkle_damgard, sponge_hash
-from .lwe import LWEBitCiphertext, LWEParameters, LWEPrivateKey, LWEPublicKey
-from .lwe import decrypt as decrypt_lwe
-from .lwe import encrypt as encrypt_lwe
-from .lwe import generate_keypair as generate_lwe_keypair
-from .mac import cmac, pfmac, verify_cmac, verify_pfmac
-from .modes import (
+from .pki import FFDHE2048, Certificate, issue_certificate, verify_certificate
+from .post_quantum import (
+    LWEBitCiphertext,
+    LWEParameters,
+    LWEPrivateKey,
+    LWEPublicKey,
+    decrypt_lwe,
+    encrypt_lwe,
+    generate_lwe_keypair,
+)
+from .symmetric import (
+    BLOCK_SIZE,
+    decrypt_block,
     decrypt_cbc,
     decrypt_ctr,
     decrypt_ecb,
+    decrypt_etm,
+    decrypt_mte,
+    decrypt_otp,
+    encrypt_block,
     encrypt_cbc,
     encrypt_ctr,
     encrypt_ecb,
+    encrypt_etm,
+    encrypt_mte,
+    encrypt_otp,
     pkcs7_pad,
     pkcs7_unpad,
 )
-from .otp import decrypt as decrypt_otp
-from .otp import encrypt as encrypt_otp
-from .pki import issue_certificate, verify_certificate
-from .pki_helpers import FFDHE2048, Certificate
-from .primality import is_probable_prime
-from .schnorr import SchnorrSignature, sign, verify
-from .schnorr import generate_keypair as generate_schnorr_keypair
-from .spn import BLOCK_SIZE, decrypt_block, encrypt_block
-from .timing import compare_tags
+from .utils import (
+    bytes_to_int,
+    compare_tags,
+    int_to_bytes,
+    is_probable_prime,
+    xor_bytes,
+)
 
 __version__ = "0.1.0"
 

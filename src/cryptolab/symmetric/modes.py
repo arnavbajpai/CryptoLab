@@ -1,4 +1,4 @@
-from cryptolab.spn import decrypt_block, encrypt_block
+from cryptolab.symmetric.spn import decrypt_block, encrypt_block
 
 BLOCK_SIZE = 16
 

@@ -2,21 +2,13 @@ import unittest
 from importlib.metadata import version
 
 import cryptolab
-from cryptolab import (
-    aead,
-    dh,
-    encoding,
-    hashing,
-    lwe,
-    mac,
-    modes,
-    otp,
-    pki,
-    primality,
-    schnorr,
-    timing,
-)
-from cryptolab.pki_helpers import FFDHE2048
+from cryptolab import hashing, pki
+from cryptolab.asymmetric import dh, schnorr
+from cryptolab.authentication import mac
+from cryptolab.pki import FFDHE2048
+from cryptolab.post_quantum import lwe
+from cryptolab.symmetric import aead, modes, otp
+from cryptolab.utils import encoding, primality, timing
 
 OPTIONS = {"sbox": hashing.AES_SBOX, "rounds": 4}
 KEY = bytes(range(48))

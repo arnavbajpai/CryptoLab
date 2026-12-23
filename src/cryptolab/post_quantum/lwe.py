@@ -1,7 +1,11 @@
 import secrets
 from dataclasses import dataclass
 
-from cryptolab.lwe_helpers import bits_to_bytes, bytes_to_bits, matrix_multiply
+from cryptolab.post_quantum._lwe_helpers import (
+    bits_to_bytes,
+    bytes_to_bits,
+    matrix_multiply,
+)
 
 
 @dataclass(frozen=True, slots=True)

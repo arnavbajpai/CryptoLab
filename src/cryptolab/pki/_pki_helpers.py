@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 
-from cryptolab.dh import DHParameters, DHPublicKey
-from cryptolab.schnorr import SchnorrSignature
+from cryptolab.asymmetric.dh import DHParameters, DHPublicKey
+from cryptolab.asymmetric.schnorr import SchnorrSignature
 
 # RFC 7919, Appendix A.1: ffdhe2048, TLS NamedGroup 0x0100.
 _FFDHE2048_P = int(

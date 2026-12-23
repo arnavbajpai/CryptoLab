@@ -1,6 +1,6 @@
 import math
 
-from cryptolab.encoding import xor_bytes
+from cryptolab.utils.encoding import xor_bytes
 
 
 def _repeat_pad(pad: bytes, length: int) -> bytes:

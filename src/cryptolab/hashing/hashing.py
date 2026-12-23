@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from cryptolab.encoding import xor_bytes
-from cryptolab.spn import encrypt_block
+from cryptolab.symmetric.spn import encrypt_block
+from cryptolab.utils.encoding import xor_bytes
 
 AES_SBOX: bytes = bytes.fromhex(
     """

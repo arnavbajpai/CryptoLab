@@ -20,13 +20,33 @@ class PublicAPITests(unittest.TestCase):
                 if inspect.isfunction(value):
                     self.assertTrue(inspect.getdoc(value))
 
+    def test_domain_exports(self):
+        names = set()
+        for package in (
+            cryptolab.symmetric,
+            cryptolab.asymmetric,
+            cryptolab.hashing,
+            cryptolab.authentication,
+            cryptolab.post_quantum,
+            cryptolab.pki,
+            cryptolab.utils,
+        ):
+            for name in package.__all__:
+                self.assertIs(getattr(package, name), getattr(cryptolab, name))
+                names.add(name)
+        self.assertEqual(names, set(cryptolab.__all__))
+
     def test_aliases(self):
-        for module in (cryptolab.lwe, cryptolab.dh, cryptolab.schnorr):
+        for module in (
+            cryptolab.post_quantum.lwe,
+            cryptolab.asymmetric.dh,
+            cryptolab.asymmetric.schnorr,
+        ):
             name = module.__name__.split(".")[-1]
             self.assertIs(
                 getattr(cryptolab, f"generate_{name}_keypair"), module.generate_keypair
             )
-        for module in (cryptolab.otp, cryptolab.lwe):
+        for module in (cryptolab.symmetric.otp, cryptolab.post_quantum.lwe):
             name = module.__name__.split(".")[-1]
             for op in ("encrypt", "decrypt"):
                 self.assertIs(getattr(cryptolab, f"{op}_{name}"), getattr(module, op))

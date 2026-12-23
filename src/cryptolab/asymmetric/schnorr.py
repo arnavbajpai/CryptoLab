@@ -1,9 +1,10 @@
 import secrets
 from dataclasses import dataclass
 
-from cryptolab import dh
-from cryptolab.dh import DHParameters, DHPrivateKey, DHPublicKey
-from cryptolab.hashing import sponge_hash
+from cryptolab.asymmetric.dh import DHParameters, DHPrivateKey, DHPublicKey
+from cryptolab.hashing.hashing import sponge_hash
+
+from . import dh
 
 
 @dataclass(frozen=True, slots=True)
