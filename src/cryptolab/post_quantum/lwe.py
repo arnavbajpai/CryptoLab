@@ -56,7 +56,9 @@ def generate_keypair(
         for _ in range(parameters.m)
     ]
     product = matrix_multiply(A, [[value] for value in s], modulus=parameters.p)
-    t = [(row[0] + error) % parameters.p for row, error in zip(product, e)]
+    t = [
+        (row[0] + error) % parameters.p for row, error in zip(product, e, strict=False)
+    ]
     return LWEPublicKey(parameters, A, t), LWEPrivateKey(parameters, s)
 
 
@@ -76,7 +78,7 @@ def encrypt(public_key: LWEPublicKey, plaintext: bytes) -> list[LWEBitCiphertext
         r = [secrets.randbelow(2) for _ in range(parameters.m)]
         u = matrix_multiply([r], public_key.A, modulus=parameters.p)[0]
         v = (
-            sum(choice * value for choice, value in zip(r, public_key.t))
+            sum(choice * value for choice, value in zip(r, public_key.t, strict=False))
             + (parameters.p // 2) * bit
         ) % parameters.p
         ciphertext.append(LWEBitCiphertext(u, v))
@@ -98,7 +100,7 @@ def decrypt(private_key: LWEPrivateKey, ciphertext: list[LWEBitCiphertext]) -> b
     h = p // 2
     bits = []
     for bit in ciphertext:
-        x = (bit.v - sum(u * s for u, s in zip(bit.u, private_key.s))) % p
+        x = (bit.v - sum(u * s for u, s in zip(bit.u, private_key.s, strict=False))) % p
         d0 = min(x, p - x)
         d1 = min((x - h) % p, (h - x) % p)
         bits.append(0 if d0 <= d1 else 1)

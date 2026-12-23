@@ -9,3 +9,5 @@ dist/
 .pytest_cache/
 .coverage
 /src/attacks/
+
+.mypy_cache/

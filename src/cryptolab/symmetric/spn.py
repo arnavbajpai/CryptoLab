@@ -80,12 +80,14 @@ def encrypt_block(key: bytes, plaintext: bytes, *, sbox: bytes, rounds: int) -> 
     if len(plaintext) != BLOCK_SIZE:
         raise ValueError("Expected a 16-byte block")
     round_keys = expand_key(key, sbox=sbox, rounds=rounds)
-    state = bytes(a ^ b for a, b in zip(plaintext, round_keys[0]))
+    state = bytes(a ^ b for a, b in zip(plaintext, round_keys[0], strict=False))
 
     for round_number in range(1, rounds + 1):
         state = substitute(state, sbox=sbox)
         state = permute(state)
-        state = bytes(a ^ b for a, b in zip(state, round_keys[round_number]))
+        state = bytes(
+            a ^ b for a, b in zip(state, round_keys[round_number], strict=False)
+        )
 
     return state
 
@@ -112,8 +114,10 @@ def decrypt_block(key: bytes, ciphertext: bytes, *, sbox: bytes, rounds: int) ->
     state = ciphertext
 
     for round_number in range(rounds, 0, -1):
-        state = bytes(a ^ b for a, b in zip(state, round_keys[round_number]))
+        state = bytes(
+            a ^ b for a, b in zip(state, round_keys[round_number], strict=False)
+        )
         state = inverse_permute(state)
         state = inverse_substitute(state, sbox=sbox)
 
-    return bytes(a ^ b for a, b in zip(state, round_keys[0]))
+    return bytes(a ^ b for a, b in zip(state, round_keys[0], strict=False))

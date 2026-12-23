@@ -15,7 +15,10 @@ def matrix_multiply(
 
     columns = transpose(right)
     return [
-        [sum(a * b for a, b in zip(row, column)) % modulus for column in columns]
+        [
+            sum(a * b for a, b in zip(row, column, strict=False)) % modulus
+            for column in columns
+        ]
         for row in left
     ]
 
@@ -23,7 +26,7 @@ def matrix_multiply(
 def transpose(matrix: list[list[int]]) -> list[list[int]]:
     """Return a new matrix with rows and columns interchanged."""
 
-    return [list(column) for column in zip(*matrix)]
+    return [list(column) for column in zip(*matrix, strict=False)]
 
 
 def bytes_to_bits(data: bytes) -> list[int]:

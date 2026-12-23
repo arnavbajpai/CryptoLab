@@ -4,7 +4,7 @@ BLOCK_SIZE = 16
 
 
 def _xor_bytes(a: bytes, b: bytes) -> bytes:
-    return bytes(x ^ y for x, y in zip(a, b))
+    return bytes(x ^ y for x, y in zip(a, b, strict=False))
 
 
 def pkcs7_pad(data: bytes) -> bytes:

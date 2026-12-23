@@ -38,4 +38,4 @@ def xor_bytes(left: bytes, right: bytes) -> bytes:
     Returns:
         XOR bytes up to the shorter input length.
     """
-    return bytes([x ^ y for x, y in zip(left, right)])
+    return bytes([x ^ y for x, y in zip(left, right, strict=False)])
