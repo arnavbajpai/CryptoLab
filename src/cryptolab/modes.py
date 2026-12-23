@@ -1,5 +1,4 @@
-from educrypto.spn import decrypt_block, encrypt_block
-
+from cryptolab.spn import decrypt_block, encrypt_block
 
 BLOCK_SIZE = 16
 
@@ -9,12 +8,20 @@ def _xor_bytes(a: bytes, b: bytes) -> bytes:
 
 
 def pkcs7_pad(data: bytes) -> bytes:
+    """Append PKCS#7 padding to a multiple of 16 bytes."""
     padding_length = BLOCK_SIZE - len(data) % BLOCK_SIZE
     return data + bytes([padding_length]) * padding_length
 
 
 def pkcs7_unpad(padded_data: bytes) -> bytes:
+    """Remove PKCS#7 padding or raise ValueError for malformed input."""
+    if not padded_data or len(padded_data) % BLOCK_SIZE:
+        raise ValueError("Invalid PKCS#7 padding")
     padding_length = padded_data[-1]
+    if not 1 <= padding_length <= BLOCK_SIZE or not padded_data.endswith(
+        bytes([padding_length]) * padding_length
+    ):
+        raise ValueError("Invalid PKCS#7 padding")
     return padded_data[:-padding_length]
 
 
@@ -25,14 +32,13 @@ def encrypt_ecb(
     sbox: bytes,
     rounds: int,
 ) -> bytes:
+    """Encrypt bytes in ECB mode with a 16-byte key. Uses PKCS#7 padding."""
     padded = pkcs7_pad(plaintext)
     ciphertext = bytearray()
 
     for i in range(0, len(padded), BLOCK_SIZE):
-        block = padded[i:i + BLOCK_SIZE]
-        ciphertext.extend(
-            encrypt_block(key, block, sbox=sbox, rounds=rounds)
-        )
+        block = padded[i : i + BLOCK_SIZE]
+        ciphertext.extend(encrypt_block(key, block, sbox=sbox, rounds=rounds))
 
     return bytes(ciphertext)
 
@@ -44,13 +50,12 @@ def decrypt_ecb(
     sbox: bytes,
     rounds: int,
 ) -> bytes:
+    """Decrypt bytes in ECB mode with a 16-byte key. Uses PKCS#7 padding."""
     plaintext = bytearray()
 
     for i in range(0, len(ciphertext), BLOCK_SIZE):
-        block = ciphertext[i:i + BLOCK_SIZE]
-        plaintext.extend(
-            decrypt_block(key, block, sbox=sbox, rounds=rounds)
-        )
+        block = ciphertext[i : i + BLOCK_SIZE]
+        plaintext.extend(decrypt_block(key, block, sbox=sbox, rounds=rounds))
 
     return pkcs7_unpad(bytes(plaintext))
 
@@ -63,12 +68,15 @@ def encrypt_cbc(
     sbox: bytes,
     rounds: int,
 ) -> bytes:
+    """Encrypt bytes in CBC mode with a 16-byte key and 16-byte IV. Uses PKCS#7 padding."""
     padded = pkcs7_pad(plaintext)
     ciphertext = bytearray()
+    if len(iv) != BLOCK_SIZE:
+        raise ValueError("CBC requires a 16-byte IV")
     previous = iv
 
     for i in range(0, len(padded), BLOCK_SIZE):
-        block = padded[i:i + BLOCK_SIZE]
+        block = padded[i : i + BLOCK_SIZE]
         block = _xor_bytes(block, previous)
         encrypted = encrypt_block(key, block, sbox=sbox, rounds=rounds)
 
@@ -86,11 +94,14 @@ def decrypt_cbc(
     sbox: bytes,
     rounds: int,
 ) -> bytes:
+    """Decrypt bytes in CBC mode with a 16-byte key and 16-byte IV. Uses PKCS#7 padding."""
     plaintext = bytearray()
+    if len(iv) != BLOCK_SIZE:
+        raise ValueError("CBC requires a 16-byte IV")
     previous = iv
 
     for i in range(0, len(ciphertext), BLOCK_SIZE):
-        block = ciphertext[i:i + BLOCK_SIZE]
+        block = ciphertext[i : i + BLOCK_SIZE]
         decrypted = decrypt_block(key, block, sbox=sbox, rounds=rounds)
 
         plaintext.extend(_xor_bytes(decrypted, previous))
@@ -107,10 +118,13 @@ def encrypt_ctr(
     sbox: bytes,
     rounds: int,
 ) -> bytes:
+    """Encrypt bytes in CTR mode with a 16-byte key and 8-byte IV. No padding is applied."""
+    if len(iv) != 8:
+        raise ValueError("CTR requires an 8-byte IV")
     output = bytearray()
 
     for counter, i in enumerate(range(0, len(plaintext), BLOCK_SIZE)):
-        block = plaintext[i:i + BLOCK_SIZE]
+        block = plaintext[i : i + BLOCK_SIZE]
         counter_block = iv + counter.to_bytes(8, "big")
         keystream = encrypt_block(
             key,
@@ -119,7 +133,7 @@ def encrypt_ctr(
             rounds=rounds,
         )
 
-        output.extend(_xor_bytes(block, keystream[:len(block)]))
+        output.extend(_xor_bytes(block, keystream[: len(block)]))
 
     return bytes(output)
 
@@ -132,6 +146,7 @@ def decrypt_ctr(
     sbox: bytes,
     rounds: int,
 ) -> bytes:
+    """Decrypt bytes in CTR mode with a 16-byte key and 8-byte IV. No padding is applied."""
     return encrypt_ctr(
         key,
         ciphertext,

@@ -1,6 +1,5 @@
-"""Supplied Week 09 matrix arithmetic and bit conversion.
+"""Matrix arithmetic and bit conversion.
 
-Copy this file to src/educrypto/lwe_helpers.py in your library repository.
 Matrix inputs must be nonempty, rectangular, and dimensionally compatible.
 Bit packing requires a multiple of eight bits, each equal to 0 or 1.
 """

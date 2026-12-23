@@ -1,17 +1,12 @@
-"""Supplied certificate type, fixed DH group, and signed-field encoding.
-
-Copy this file to src/educrypto/pki_helpers.py in your library.
-Certificate issuance and verification belong in educrypto.pki.
-"""
+"""Certificate fields, canonical encoding and the FFDHE2048 group."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
 
-from educrypto.dh import DHParameters, DHPublicKey
-from educrypto.schnorr import SchnorrSignature
-
+from cryptolab.dh import DHParameters, DHPublicKey
+from cryptolab.schnorr import SchnorrSignature
 
 # RFC 7919, Appendix A.1: ffdhe2048, TLS NamedGroup 0x0100.
 _FFDHE2048_P = int(
@@ -47,8 +42,10 @@ def encode_certificate_fields(
     expires_at: int,
 ) -> bytes:
     """Encode the fields covered by the root signature."""
-    return json.dumps({
-        "hostname": hostname,
-        "public_key": str(public_key.value),
-        "expires_at": expires_at,
-    }).encode("utf-8")
+    return json.dumps(
+        {
+            "hostname": hostname,
+            "public_key": str(public_key.value),
+            "expires_at": expires_at,
+        }
+    ).encode("utf-8")

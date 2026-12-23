@@ -1,6 +1,6 @@
-from educrypto.dh import DHPrivateKey, DHPublicKey
-from educrypto.schnorr import sign, verify
-from educrypto.pki_helpers import Certificate, encode_certificate_fields
+from cryptolab.dh import DHPrivateKey, DHPublicKey
+from cryptolab.pki_helpers import Certificate, encode_certificate_fields
+from cryptolab.schnorr import sign, verify
 
 
 def issue_certificate(
@@ -9,10 +9,8 @@ def issue_certificate(
     server_public_key: DHPublicKey,
     expires_at: int,
 ) -> Certificate:
-
-    message = encode_certificate_fields(
-        hostname, server_public_key, expires_at
-    )
+    """Sign a hostname, server public key and integer expiration time."""
+    message = encode_certificate_fields(hostname, server_public_key, expires_at)
 
     signature = sign(root_private_key, message)
 
@@ -31,7 +29,7 @@ def verify_certificate(
     hostname: str,
     now: int,
 ) -> bool:
-
+    """Check the hostname, expiration time and root signature."""
     if certificate.hostname != hostname:
         return False
 

@@ -1,5 +1,6 @@
 BLOCK_SIZE = 16
 
+
 def substitute(state: bytes, *, sbox: bytes) -> bytes:
     return bytes(sbox[value] for value in state)
 
@@ -42,6 +43,10 @@ def inverse_permute(state: bytes) -> bytes:
 
 
 def expand_key(key: bytes, *, sbox: bytes, rounds: int) -> tuple[bytes, ...]:
+    if len(key) != BLOCK_SIZE or rounds < 1:
+        raise ValueError("Expected a 16-byte key and at least one round")
+    if len(sbox) != 256 or len(set(sbox)) != 256:
+        raise ValueError("The S-box must be a permutation of all 256 bytes")
     round_keys = [key]
     current = key
     mask = (1 << 128) - 1
@@ -58,6 +63,9 @@ def expand_key(key: bytes, *, sbox: bytes, rounds: int) -> tuple[bytes, ...]:
 
 
 def encrypt_block(key: bytes, plaintext: bytes, *, sbox: bytes, rounds: int) -> bytes:
+    """Encrypt one 16-byte block with a 16-byte key and a 256-byte substitution table."""
+    if len(plaintext) != BLOCK_SIZE:
+        raise ValueError("Expected a 16-byte block")
     round_keys = expand_key(key, sbox=sbox, rounds=rounds)
     state = bytes(a ^ b for a, b in zip(plaintext, round_keys[0]))
 
@@ -70,6 +78,9 @@ def encrypt_block(key: bytes, plaintext: bytes, *, sbox: bytes, rounds: int) -> 
 
 
 def decrypt_block(key: bytes, ciphertext: bytes, *, sbox: bytes, rounds: int) -> bytes:
+    """Decrypt one 16-byte block with the original key, substitution table and round count."""
+    if len(ciphertext) != BLOCK_SIZE:
+        raise ValueError("Expected a 16-byte block")
     round_keys = expand_key(key, sbox=sbox, rounds=rounds)
     state = ciphertext
 

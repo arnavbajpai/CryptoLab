@@ -1,9 +1,9 @@
 import secrets
 from dataclasses import dataclass
 
-from educrypto.encoding import int_to_bytes
-from educrypto.hashing import sponge_hash
-from educrypto.primality import is_probable_prime
+from cryptolab.encoding import int_to_bytes
+from cryptolab.hashing import sponge_hash
+from cryptolab.primality import is_probable_prime
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,6 +26,7 @@ class DHPrivateKey:
 
 
 def generate_parameters(*, bits: int = 256) -> DHParameters:
+    """Generate safe-prime DH parameters with a modulus of the requested bit length."""
     while True:
         # Generate an odd (bits - 1)-bit candidate q.
         q = (1 << (bits - 2)) | secrets.randbits(bits - 2) | 1
@@ -54,6 +55,7 @@ def generate_keypair(
     parameters: DHParameters,
 ) -> tuple[DHPublicKey, DHPrivateKey]:
     # Sample x uniformly from 1 through q - 1.
+    """Return the public and private DH keys in that order."""
     x = secrets.randbelow(parameters.q - 1) + 1
 
     # Public value y = g^x mod p.
@@ -80,6 +82,7 @@ def derive_shared_key(
     private_key: DHPrivateKey,
     peer_public_key: DHPublicKey,
 ) -> int:
+    """Compute the shared integer using a trusted peer key from the same group."""
     return pow(
         peer_public_key.value,
         private_key.exponent,
@@ -92,6 +95,7 @@ def derive_shared_key_bytes(
     *,
     length: int,
 ) -> bytes:
+    """Hash a shared integer into length bytes with the experimental sponge."""
     shared_bytes = int_to_bytes(shared_key)
 
     key_bytes = sponge_hash(

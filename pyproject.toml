@@ -1,26 +1,30 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "educrypto"
-version = "0.1.0"
-description = "A student-owned educational cryptography library"
+name = "CryptoLab"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+description = "Pure Python implementations of experimental cryptographic constructions"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security :: Cryptography",
+]
 
-[project.optional-dependencies]
-test = ["pytest>=8", "pycryptodome>=3.20"]
+[project.urls]
+Repository = "https://github.com/arnavbajpai/CryptoLab"
+Issues = "https://github.com/arnavbajpai/CryptoLab/issues"
+
+[tool.setuptools.dynamic]
+version = {attr = "cryptolab.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.pytest.ini_options]
-testpaths = ["course"]
-pythonpath = ["src", "."]
-addopts = "-ra"
-markers = [
-  "attack: public test for a student attack implementation",
-]
-
+include = ["cryptolab", "cryptolab.*"]
+namespaces = false

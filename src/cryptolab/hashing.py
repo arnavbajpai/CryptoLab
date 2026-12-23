@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from educrypto.encoding import xor_bytes
-from educrypto.spn import encrypt_block
+from cryptolab.encoding import xor_bytes
+from cryptolab.spn import encrypt_block
 
 AES_SBOX: bytes = bytes.fromhex(
     """
@@ -29,6 +29,7 @@ SPONGE_KEY: bytes = bytes(range(16))
 
 
 def davies_meyer(data: bytes, *, sbox: bytes = AES_SBOX, rounds: int) -> bytes:
+    """Compress a 16-byte chaining value followed by a 16-byte message block."""
     h = data[:16]
     m = data[16:32]
     encrypted = encrypt_block(m, h, sbox=sbox, rounds=rounds)
@@ -45,11 +46,12 @@ def merkle_damgard_pad(message: bytes) -> bytes:
 
 
 def merkle_damgard(message: bytes, *, sbox: bytes = AES_SBOX, rounds: int) -> bytes:
+    """Return a 16-byte digest using the experimental block cipher."""
     padded = merkle_damgard_pad(message)
     h = MD_IV
 
     for i in range(0, len(padded), 16):
-        block = padded[i:i + 16]
+        block = padded[i : i + 16]
         h = davies_meyer(h + block, sbox=sbox, rounds=rounds)
 
     return h
@@ -68,7 +70,10 @@ def sponge_pad(message: bytes, *, c: int) -> bytes:
     return message + b"\x80" + b"\x00" * (remaining - 2) + b"\x01"
 
 
-def sponge_hash(message: bytes, *, c: int, digest_length: int, sbox: bytes = AES_SBOX, rounds: int) -> bytes:
+def sponge_hash(
+    message: bytes, *, c: int, digest_length: int, sbox: bytes = AES_SBOX, rounds: int
+) -> bytes:
+    """Return digest_length bytes with a capacity of c bytes (0 through 15)."""
     if c < 0 or c >= 16:
         raise ValueError("capacity must satisfy 0 <= c < 16")
 
@@ -83,7 +88,7 @@ def sponge_hash(message: bytes, *, c: int, digest_length: int, sbox: bytes = AES
     state = bytes(16)
 
     for i in range(0, len(padded), rate):
-        block = padded[i:i + rate]
+        block = padded[i : i + rate]
         state = xor_bytes(state[:rate], block) + state[rate:]
         state = encrypt_block(SPONGE_KEY, state, sbox=sbox, rounds=rounds)
 

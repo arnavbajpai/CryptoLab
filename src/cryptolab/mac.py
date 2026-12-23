@@ -1,19 +1,21 @@
 from hmac import compare_digest
 
-from educrypto.modes import _xor_bytes, encrypt_cbc, pkcs7_pad
-from educrypto.spn import encrypt_block
-
+from cryptolab.modes import _xor_bytes, encrypt_cbc, pkcs7_pad
+from cryptolab.spn import encrypt_block
 
 BLOCK_SIZE = 16
 ZERO_BLOCK = bytes(BLOCK_SIZE)
 
 
 def cmac(key: bytes, message: bytes, *, sbox: bytes, rounds: int) -> bytes:
+    """Return a 16-byte tag using the custom two-key construction and a 32-byte key."""
+    if len(key) != 32:
+        raise ValueError("Expected a 32-byte MAC key")
     k_enc = key[:BLOCK_SIZE]
     k_last = key[BLOCK_SIZE:]
 
     padded = pkcs7_pad(message)
-    blocks = [padded[i:i + BLOCK_SIZE] for i in range(0, len(padded), BLOCK_SIZE)]
+    blocks = [padded[i : i + BLOCK_SIZE] for i in range(0, len(padded), BLOCK_SIZE)]
 
     chaining_value = ZERO_BLOCK
 
@@ -36,7 +38,10 @@ def cmac(key: bytes, message: bytes, *, sbox: bytes, rounds: int) -> bytes:
     )
 
 
-def verify_cmac(key: bytes, message: bytes, tag: bytes, *, sbox: bytes, rounds: int) -> bool:
+def verify_cmac(
+    key: bytes, message: bytes, tag: bytes, *, sbox: bytes, rounds: int
+) -> bool:
+    """Check the supplied tag against the custom two-key MAC."""
     if len(tag) != BLOCK_SIZE:
         return False
 
@@ -45,6 +50,7 @@ def verify_cmac(key: bytes, message: bytes, tag: bytes, *, sbox: bytes, rounds: 
 
 
 def pfmac(key: bytes, message: bytes, *, sbox: bytes, rounds: int) -> bytes:
+    """Return a 16-byte length-prefixed CBC tag using a 16-byte key."""
     padded = pkcs7_pad(message)
     block_count = len(padded) // BLOCK_SIZE
     encoded_count = block_count.to_bytes(BLOCK_SIZE, byteorder="big")
@@ -60,7 +66,10 @@ def pfmac(key: bytes, message: bytes, *, sbox: bytes, rounds: int) -> bytes:
     return ciphertext[-BLOCK_SIZE:]
 
 
-def verify_pfmac(key: bytes, message: bytes, tag: bytes, *, sbox: bytes, rounds: int) -> bool:
+def verify_pfmac(
+    key: bytes, message: bytes, tag: bytes, *, sbox: bytes, rounds: int
+) -> bool:
+    """Check the supplied tag against the length-prefixed CBC MAC."""
     if len(tag) != BLOCK_SIZE:
         return False
 

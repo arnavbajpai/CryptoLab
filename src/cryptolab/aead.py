@@ -1,14 +1,18 @@
-from educrypto.hashing import AES_SBOX, merkle_damgard
-from educrypto.mac import cmac, verify_cmac
-from educrypto.modes import encrypt_ctr, decrypt_ctr
+from cryptolab.hashing import AES_SBOX, merkle_damgard
+from cryptolab.mac import cmac, verify_cmac
+from cryptolab.modes import decrypt_ctr, encrypt_ctr
+
+
+def _split_key(key: bytes) -> tuple[bytes, bytes]:
+    if len(key) != 48:
+        raise ValueError("Expected a 48-byte key")
+    return key[:16], key[16:]
 
 
 def _pad_associated_data(associated_data: bytes) -> bytes:
-    return (
-        associated_data
-        + b"\x80"
-        + b"\x00" * (15 - len(associated_data))
-    )
+    if len(associated_data) > 15:
+        raise ValueError("Associated data must fit in 15 bytes")
+    return associated_data + b"\x80" + b"\x00" * (15 - len(associated_data))
 
 
 def encrypt_mte(
@@ -20,8 +24,8 @@ def encrypt_mte(
     sbox: bytes = AES_SBOX,
     rounds: int,
 ) -> tuple[bytes, bytes, bytes]:
-    k_enc = key[:16]
-    k_mac = key[16:48]
+    """Return (iv, associated_data, ciphertext) with the tag inside the ciphertext."""
+    k_enc, k_mac = _split_key(key)
 
     padded_ad = _pad_associated_data(associated_data)
 
@@ -54,8 +58,8 @@ def decrypt_mte(
     sbox: bytes = AES_SBOX,
     rounds: int,
 ) -> bytes | None:
-    k_enc = key[:16]
-    k_mac = key[16:48]
+    """Decrypt and check the embedded tag, returning plaintext or None on failure."""
+    k_enc, k_mac = _split_key(key)
 
     combined = decrypt_ctr(
         k_enc,
@@ -91,8 +95,8 @@ def encrypt_etm(
     sbox: bytes = AES_SBOX,
     rounds: int,
 ) -> tuple[bytes, bytes, bytes, bytes]:
-    k_enc = key[:16]
-    k_mac = key[16:48]
+    """Return (iv, associated_data, ciphertext, tag) using a 48-byte key and 8-byte IV."""
+    k_enc, k_mac = _split_key(key)
 
     ciphertext = encrypt_ctr(
         k_enc,
@@ -130,8 +134,8 @@ def decrypt_etm(
     sbox: bytes = AES_SBOX,
     rounds: int,
 ) -> bytes | None:
-    k_enc = key[:16]
-    k_mac = key[16:48]
+    """Verify the separate tag and return plaintext or None on authentication failure."""
+    k_enc, k_mac = _split_key(key)
 
     padded_ad = _pad_associated_data(associated_data)
 

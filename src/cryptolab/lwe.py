@@ -1,8 +1,7 @@
-
 import secrets
 from dataclasses import dataclass
 
-from educrypto.lwe_helpers import bits_to_bytes, bytes_to_bits, matrix_multiply
+from cryptolab.lwe_helpers import bits_to_bytes, bytes_to_bits, matrix_multiply
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,9 +49,7 @@ def generate_keypair(
     return LWEPublicKey(parameters, A, t), LWEPrivateKey(parameters, s)
 
 
-def encrypt(
-    public_key: LWEPublicKey, plaintext: bytes
-) -> list[LWEBitCiphertext]:
+def encrypt(public_key: LWEPublicKey, plaintext: bytes) -> list[LWEBitCiphertext]:
     """Encrypt each bit with a fresh independent binary selection vector."""
     parameters = public_key.parameters
     ciphertext = []
@@ -67,9 +64,7 @@ def encrypt(
     return ciphertext
 
 
-def decrypt(
-    private_key: LWEPrivateKey, ciphertext: list[LWEBitCiphertext]
-) -> bytes:
+def decrypt(private_key: LWEPrivateKey, ciphertext: list[LWEBitCiphertext]) -> bytes:
     """Decode each bit by circular distance, resolving ties to zero."""
     parameters = private_key.parameters
     p = parameters.p

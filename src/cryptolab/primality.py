@@ -1,14 +1,24 @@
-"""Supplied Week 08 probable-prime test.
-
-Copy this file to src/educrypto/primality.py in your library repository.
-It uses Miller–Rabin and Python's built-in three-argument pow;
-"""
+"""Miller–Rabin probable-prime testing."""
 
 import secrets
 
-
 _SMALL_PRIMES = (
-    2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53,
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37,
+    41,
+    43,
+    47,
+    53,
 )
 _MILLER_RABIN_ROUNDS = 32
 
