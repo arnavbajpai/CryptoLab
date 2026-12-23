@@ -1,5 +1,5 @@
 from cryptolab.authentication.mac import cmac, verify_cmac
-from cryptolab.hashing.hashing import AES_SBOX, merkle_damgard
+from cryptolab.hashing.constructions import AES_SBOX, merkle_damgard
 from cryptolab.symmetric.modes import decrypt_ctr, encrypt_ctr
 
 

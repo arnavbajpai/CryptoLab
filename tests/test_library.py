@@ -8,7 +8,7 @@ from cryptolab.authentication import mac
 from cryptolab.pki import FFDHE2048
 from cryptolab.post_quantum import lwe
 from cryptolab.symmetric import aead, modes, otp
-from cryptolab.utils import encoding, primality, timing
+from cryptolab.utils import comparison, encoding, primality
 
 OPTIONS = {"sbox": hashing.AES_SBOX, "rounds": 4}
 KEY = bytes(range(48))
@@ -21,8 +21,8 @@ class LibraryTests(unittest.TestCase):
     def test_encoding(self):
         self.assertEqual(encoding.int_to_bytes(256), b"\x01\x00")
         self.assertEqual(encoding.bytes_to_int(b"\x01\x00"), 256)
-        self.assertTrue(timing.compare_tags(b"a", b"a"))
-        self.assertFalse(timing.compare_tags(b"a", b"b"))
+        self.assertTrue(comparison.compare_tags(b"a", b"a"))
+        self.assertFalse(comparison.compare_tags(b"a", b"b"))
         self.assertEqual(otp.decrypt(b"k", otp.encrypt(b"k", b"abc")), b"abc")
 
     def test_modes(self):

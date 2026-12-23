@@ -1,7 +1,7 @@
 import secrets
 from dataclasses import dataclass
 
-from cryptolab.post_quantum._lwe_helpers import (
+from cryptolab.post_quantum._lwe_utils import (
     bits_to_bytes,
     bytes_to_bits,
     matrix_multiply,

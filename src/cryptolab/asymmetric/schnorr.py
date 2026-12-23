@@ -2,7 +2,7 @@ import secrets
 from dataclasses import dataclass
 
 from cryptolab.asymmetric.dh import DHParameters, DHPrivateKey, DHPublicKey
-from cryptolab.hashing.hashing import sponge_hash
+from cryptolab.hashing.constructions import sponge_hash
 
 from . import dh
 

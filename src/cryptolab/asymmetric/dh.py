@@ -1,7 +1,7 @@
 import secrets
 from dataclasses import dataclass
 
-from cryptolab.hashing.hashing import sponge_hash
+from cryptolab.hashing.constructions import sponge_hash
 from cryptolab.utils.encoding import int_to_bytes
 from cryptolab.utils.primality import is_probable_prime
 

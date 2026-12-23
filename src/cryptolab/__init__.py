@@ -1,7 +1,5 @@
 """Experimental cryptography for study. Never use it to protect real data."""
 
-# Initialize symmetric first because hashing and MACs use its block primitives.
-from . import symmetric as symmetric
 from .asymmetric import (
     DHParameters,
     DHPrivateKey,
