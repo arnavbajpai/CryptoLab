@@ -9,7 +9,17 @@ def issue_certificate(
     server_public_key: DHPublicKey,
     expires_at: int,
 ) -> Certificate:
-    """Sign a hostname, server public key and integer expiration time."""
+    """Sign a hostname, server public key and integer expiration time.
+
+    Args:
+        root_private_key: Issuer's signing key.
+        hostname: Exact host name.
+        server_public_key: Server key to certify.
+        expires_at: Last valid time, in the same units as now.
+
+    Returns:
+        Signed certificate.
+    """
     message = encode_certificate_fields(hostname, server_public_key, expires_at)
 
     signature = sign(root_private_key, message)
@@ -29,7 +39,17 @@ def verify_certificate(
     hostname: str,
     now: int,
 ) -> bool:
-    """Check the hostname, expiration time and root signature."""
+    """Check the hostname, expiration time and root signature.
+
+    Args:
+        certificate: Certificate to check.
+        root_public_key: Trusted issuer key.
+        hostname: Exact host name.
+        now: Current time in the certificate's time units.
+
+    Returns:
+        True if verification succeeds, otherwise False.
+    """
     if certificate.hostname != hostname:
         return False
 

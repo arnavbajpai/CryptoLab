@@ -24,7 +24,14 @@ _MILLER_RABIN_ROUNDS = 32
 
 
 def is_probable_prime(n: int) -> bool:
-    """Return whether n passes 32 random Miller–Rabin rounds."""
+    """Return whether n passes 32 random Miller–Rabin rounds.
+
+    Args:
+        n: Integer to test.
+
+    Returns:
+        False for a composite or integer below two, otherwise a probable-prime result.
+    """
 
     if n < 2:
         return False

@@ -24,7 +24,22 @@ def encrypt_mte(
     sbox: bytes = AES_SBOX,
     rounds: int,
 ) -> tuple[bytes, bytes, bytes]:
-    """Return (iv, associated_data, ciphertext) with the tag inside the ciphertext."""
+    """Return (iv, associated_data, ciphertext) with the tag inside the ciphertext.
+
+    Args:
+        key: 48-byte key.
+        plaintext: Bytes to encrypt.
+        iv: 8-byte initialization vector.
+        associated_data: Public header of at most 15 bytes.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        IV, header and ciphertext containing the tag.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
     k_enc, k_mac = _split_key(key)
 
     padded_ad = _pad_associated_data(associated_data)
@@ -58,7 +73,22 @@ def decrypt_mte(
     sbox: bytes = AES_SBOX,
     rounds: int,
 ) -> bytes | None:
-    """Decrypt and check the embedded tag, returning plaintext or None on failure."""
+    """Decrypt and check the embedded tag, returning plaintext or None on failure.
+
+    Args:
+        key: 48-byte key.
+        ciphertext: Encrypted output from the matching encryption function.
+        iv: 8-byte initialization vector.
+        associated_data: Public header of at most 15 bytes.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        Plaintext bytes or None if authentication fails.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
     k_enc, k_mac = _split_key(key)
 
     combined = decrypt_ctr(
@@ -95,7 +125,22 @@ def encrypt_etm(
     sbox: bytes = AES_SBOX,
     rounds: int,
 ) -> tuple[bytes, bytes, bytes, bytes]:
-    """Return (iv, associated_data, ciphertext, tag) using a 48-byte key and 8-byte IV."""
+    """Return (iv, associated_data, ciphertext, tag) using a 48-byte key and 8-byte IV.
+
+    Args:
+        key: 48-byte key.
+        plaintext: Bytes to encrypt.
+        iv: 8-byte initialization vector.
+        associated_data: Public header of at most 15 bytes.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        IV, header, ciphertext and tag, in order.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
     k_enc, k_mac = _split_key(key)
 
     ciphertext = encrypt_ctr(
@@ -134,7 +179,23 @@ def decrypt_etm(
     sbox: bytes = AES_SBOX,
     rounds: int,
 ) -> bytes | None:
-    """Verify the separate tag and return plaintext or None on authentication failure."""
+    """Verify the separate tag and return plaintext or None on authentication failure.
+
+    Args:
+        key: 48-byte key.
+        ciphertext: Encrypted output from the matching encryption function.
+        tag: 16-byte authentication tag.
+        iv: 8-byte initialization vector.
+        associated_data: Public header of at most 15 bytes.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        Plaintext bytes or None if authentication fails.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
     k_enc, k_mac = _split_key(key)
 
     padded_ad = _pad_associated_data(associated_data)

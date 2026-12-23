@@ -29,7 +29,21 @@ SPONGE_KEY: bytes = bytes(range(16))
 
 
 def davies_meyer(data: bytes, *, sbox: bytes = AES_SBOX, rounds: int) -> bytes:
-    """Compress a 16-byte chaining value followed by a 16-byte message block."""
+    """Compress a 16-byte chaining value followed by a 16-byte message block.
+
+    Args:
+        data: 16-byte chaining value followed by a 16-byte block.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        16-byte chaining value.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
+    if len(data) != 32:
+        raise ValueError("Expected exactly 32 bytes")
     h = data[:16]
     m = data[16:32]
     encrypted = encrypt_block(m, h, sbox=sbox, rounds=rounds)
@@ -46,7 +60,19 @@ def merkle_damgard_pad(message: bytes) -> bytes:
 
 
 def merkle_damgard(message: bytes, *, sbox: bytes = AES_SBOX, rounds: int) -> bytes:
-    """Return a 16-byte digest using the experimental block cipher."""
+    """Return a 16-byte digest using the experimental block cipher.
+
+    Args:
+        message: Raw message bytes.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        16-byte digest.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
     padded = merkle_damgard_pad(message)
     h = MD_IV
 
@@ -73,7 +99,21 @@ def sponge_pad(message: bytes, *, c: int) -> bytes:
 def sponge_hash(
     message: bytes, *, c: int, digest_length: int, sbox: bytes = AES_SBOX, rounds: int
 ) -> bytes:
-    """Return digest_length bytes with a capacity of c bytes (0 through 15)."""
+    """Return digest_length bytes with a capacity of c bytes (0 through 15).
+
+    Args:
+        message: Raw message bytes.
+        c: Capacity in bytes, from 0 through 15.
+        digest_length: Nonnegative number of output bytes.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        Exactly digest_length bytes.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
     if c < 0 or c >= 16:
         raise ValueError("capacity must satisfy 0 <= c < 16")
 

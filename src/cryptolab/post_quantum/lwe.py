@@ -38,7 +38,14 @@ class LWEBitCiphertext:
 def generate_keypair(
     parameters: LWEParameters = LWEParameters(),
 ) -> tuple[LWEPublicKey, LWEPrivateKey]:
-    """Sample a public matrix and secret, then publish t = As + e modulo p."""
+    """Sample a public matrix and secret, then publish t = As + e modulo p.
+
+    Args:
+        parameters: Group or scheme parameters for both keys.
+
+    Returns:
+        Public key followed by private key.
+    """
     A = [
         [secrets.randbelow(parameters.p) for _ in range(parameters.n)]
         for _ in range(parameters.m)
@@ -54,7 +61,15 @@ def generate_keypair(
 
 
 def encrypt(public_key: LWEPublicKey, plaintext: bytes) -> list[LWEBitCiphertext]:
-    """Encrypt each bit with a fresh independent binary selection vector."""
+    """Encrypt each bit with a fresh independent binary selection vector.
+
+    Args:
+        public_key: Public key for this operation.
+        plaintext: Bytes to encrypt.
+
+    Returns:
+        One ciphertext per plaintext bit, most significant bit first.
+    """
     parameters = public_key.parameters
     ciphertext = []
     for bit in bytes_to_bits(plaintext):
@@ -69,7 +84,15 @@ def encrypt(public_key: LWEPublicKey, plaintext: bytes) -> list[LWEBitCiphertext
 
 
 def decrypt(private_key: LWEPrivateKey, ciphertext: list[LWEBitCiphertext]) -> bytes:
-    """Decode each bit by circular distance, resolving ties to zero."""
+    """Decode each bit by circular distance, resolving ties to zero.
+
+    Args:
+        private_key: Recipient's private key.
+        ciphertext: Encrypted output from the matching encryption function.
+
+    Returns:
+        Plaintext bytes.
+    """
     parameters = private_key.parameters
     p = parameters.p
     h = p // 2

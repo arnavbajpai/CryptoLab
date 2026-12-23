@@ -26,7 +26,19 @@ class DHPrivateKey:
 
 
 def generate_parameters(*, bits: int = 256) -> DHParameters:
-    """Generate safe-prime DH parameters with a modulus of the requested bit length."""
+    """Generate safe-prime DH parameters with a modulus of the requested bit length.
+
+    Args:
+        bits: Modulus bit length, at least three.
+
+    Returns:
+        A DH group with a safe prime modulus.
+
+    Raises:
+        ValueError: The modulus length is below three.
+    """
+    if bits < 3:
+        raise ValueError("Modulus must have at least three bits")
     while True:
         # Generate an odd (bits - 1)-bit candidate q.
         q = (1 << (bits - 2)) | secrets.randbits(bits - 2) | 1
@@ -55,7 +67,14 @@ def generate_keypair(
     parameters: DHParameters,
 ) -> tuple[DHPublicKey, DHPrivateKey]:
     # Sample x uniformly from 1 through q - 1.
-    """Return the public and private DH keys in that order."""
+    """Return the public and private DH keys in that order.
+
+    Args:
+        parameters: Group or scheme parameters for both keys.
+
+    Returns:
+        Public key followed by private key.
+    """
     x = secrets.randbelow(parameters.q - 1) + 1
 
     # Public value y = g^x mod p.
@@ -82,7 +101,15 @@ def derive_shared_key(
     private_key: DHPrivateKey,
     peer_public_key: DHPublicKey,
 ) -> int:
-    """Compute the shared integer using a trusted peer key from the same group."""
+    """Compute the shared integer using a trusted peer key from the same group.
+
+    Args:
+        private_key: Recipient's private key.
+        peer_public_key: Trusted peer key in the same group.
+
+    Returns:
+        Shared group element as an integer.
+    """
     return pow(
         peer_public_key.value,
         private_key.exponent,
@@ -95,7 +122,18 @@ def derive_shared_key_bytes(
     *,
     length: int,
 ) -> bytes:
-    """Hash a shared integer into length bytes with the experimental sponge."""
+    """Hash a shared integer into length bytes with the experimental sponge.
+
+    Args:
+        shared_key: Nonnegative shared integer.
+        length: Number of output bytes.
+
+    Returns:
+        Exactly length bytes.
+
+    Raises:
+        ValueError: The shared integer or output length is negative.
+    """
     shared_bytes = int_to_bytes(shared_key)
 
     key_bytes = sponge_hash(

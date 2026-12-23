@@ -63,7 +63,20 @@ def expand_key(key: bytes, *, sbox: bytes, rounds: int) -> tuple[bytes, ...]:
 
 
 def encrypt_block(key: bytes, plaintext: bytes, *, sbox: bytes, rounds: int) -> bytes:
-    """Encrypt one 16-byte block with a 16-byte key and a 256-byte substitution table."""
+    """Encrypt one 16-byte block with a 16-byte key and a 256-byte substitution table.
+
+    Args:
+        key: 16-byte key.
+        plaintext: Bytes to encrypt.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        Ciphertext bytes.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
     if len(plaintext) != BLOCK_SIZE:
         raise ValueError("Expected a 16-byte block")
     round_keys = expand_key(key, sbox=sbox, rounds=rounds)
@@ -78,7 +91,21 @@ def encrypt_block(key: bytes, plaintext: bytes, *, sbox: bytes, rounds: int) -> 
 
 
 def decrypt_block(key: bytes, ciphertext: bytes, *, sbox: bytes, rounds: int) -> bytes:
-    """Decrypt one 16-byte block with the original key, substitution table and round count."""
+    """Decrypt one 16-byte block with the original key, substitution table and round
+    count.
+
+    Args:
+        key: 16-byte key.
+        ciphertext: Encrypted output from the matching encryption function.
+        sbox: Permutation of all 256 byte values.
+        rounds: Positive number of block cipher rounds.
+
+    Returns:
+        Plaintext bytes.
+
+    Raises:
+        ValueError: Invalid cipher settings or input dimensions.
+    """
     if len(ciphertext) != BLOCK_SIZE:
         raise ValueError("Expected a 16-byte block")
     round_keys = expand_key(key, sbox=sbox, rounds=rounds)
